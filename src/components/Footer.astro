@@ -19,7 +19,7 @@ const services = (await getCollection("services")).sort((a, b) => a.data.order -
         Remote Support<br>
         support@netintellect.com.au
       </p>
-      <MicrosoftPartnerBadge width={150} class="footer-partner-badge" />
+      <MicrosoftPartnerBadge width={170} class="footer-partner-badge" />
     </div>
     <div>
       <h3>Services</h3>
@@ -60,7 +60,8 @@ const services = (await getCollection("services")).sort((a, b) => a.data.order -
   .site-footer h3 { color: #fff; font-size: 17px; margin: 0 0 14px; }
   .footer-logo { display: block; margin-bottom: 16px; }
   .footer-logo img { width: 190px; height: auto; display: block; }
-  .footer-brand :global(.footer-partner-badge) { margin-top: 18px; }
+  /* 170px badge: 46px clear space (two Microsoft symbols) around it. */
+  .footer-brand :global(.footer-partner-badge) { margin: 46px 0; }
   .footer-brand p { margin: 0; line-height: 1.7; }
   .footer-brand .footer-support { margin-top: 12px; }
   .site-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }

@@ -43,10 +43,10 @@ const showEstimate = ESTIMATE_FORM_URL && ESTIMATE_ON_OTHER_PAGES && service.id 
   {data.microsoftPartner && (
     <section class="partner-strip">
       <div class="container partner-strip-inner">
-        <MicrosoftPartnerBadge width={180} />
+        <MicrosoftPartnerBadge width={272} />
         <p>
           <strong>Net Intellect is a Microsoft Solutions Partner for AI Business Solutions.</strong>
-          Microsoft recognises partners with this designation for their skills and track record delivering its AI and business solutions.
+          Partners earn this designation by showing they can deliver solutions built on Microsoft technology, measured on performance, skills and customer success.
         </p>
       </div>
     </section>
@@ -152,11 +152,12 @@ const showEstimate = ESTIMATE_FORM_URL && ESTIMATE_ON_OTHER_PAGES && service.id 
 </BaseLayout>
 
 <style>
-  .partner-strip { background: var(--color-bg-sunken); border-bottom: 1px solid var(--color-border); padding: 20px 0; }
-  .partner-strip-inner { display: flex; align-items: center; gap: 28px; }
+  /* Clear space for a 272px badge is 72px on every side (see MicrosoftPartnerBadge.astro). */
+  .partner-strip { padding: 72px 0 24px; }
+  .partner-strip-inner { display: flex; align-items: center; gap: 72px; }
   .partner-strip-inner p { margin: 0; max-width: 62ch; font-size: 15.5px; color: var(--color-text-muted); }
   .partner-strip-inner strong { display: block; color: var(--color-charcoal); margin-bottom: 4px; }
-  @media (max-width: 640px) { .partner-strip-inner { flex-direction: column; align-items: flex-start; gap: 14px; } }
+  @media (max-width: 640px) { .partner-strip-inner { flex-direction: column; align-items: flex-start; gap: 72px; } }
   .offering { display: flex; flex-direction: column; }
   .offering-platform {
     align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .04em;

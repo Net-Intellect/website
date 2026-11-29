@@ -55,8 +55,11 @@ const partners = ["Dell", "ThreatLocker", "Kaseya", "Inforcer", "CyberSecure", "
   <section class="section section-sunken">
     <div class="container">
       <h2 style="text-align:center;font-size:22px;">Our Partners</h2>
-      <div class="grid grid-4" style="margin-top:20px;">
-        <div class="card" style="display:flex;align-items:center;justify-content:center;padding:12px;"><MicrosoftPartnerBadge width={170} /></div>
+      <!-- Microsoft badge: 272px wide with 72px clear space, not inside a card (badge usage guide). -->
+      <div style="display:flex;justify-content:center;padding:72px 0;">
+        <MicrosoftPartnerBadge width={272} />
+      </div>
+      <div class="grid grid-3">
         {partners.map((p) => (
           <div class="card" style="display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px;color:var(--color-text-muted);">{p}</div>
         ))}
