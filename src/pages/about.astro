@@ -2,8 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CTASection from "../components/CTASection.astro";
 import Icon from "../components/Icon.astro";
+import MicrosoftPartnerBadge from "../components/MicrosoftPartnerBadge.astro";
 
-const partners = ["Microsoft", "Dell", "ThreatLocker", "Kaseya", "Proofpoint", "Inforcer", "CyberSecure", "WatchGuard"];
+// Microsoft shows as its Solutions Partner badge (first card). Proofpoint removed 2026-11-29: retired Oct 2026.
+const partners = ["Dell", "ThreatLocker", "Kaseya", "Inforcer", "CyberSecure", "WatchGuard"];
 ---
 <BaseLayout
   title="About"
@@ -54,8 +56,9 @@ const partners = ["Microsoft", "Dell", "ThreatLocker", "Kaseya", "Proofpoint", "
     <div class="container">
       <h2 style="text-align:center;font-size:22px;">Our Partners</h2>
       <div class="grid grid-4" style="margin-top:20px;">
+        <div class="card" style="display:flex;align-items:center;justify-content:center;padding:12px;"><MicrosoftPartnerBadge width={170} /></div>
         {partners.map((p) => (
-          <div class="card" style="text-align:center;font-weight:700;font-size:14px;color:var(--color-text-muted);">{p}</div>
+          <div class="card" style="display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px;color:var(--color-text-muted);">{p}</div>
         ))}
       </div>
     </div>

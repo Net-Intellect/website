@@ -17,8 +17,9 @@ included:
   - AI usage policy development
   - Staff training and ongoing monitoring
 proofPointClient: ""
-proofPointQuote: "AI tools are rolled out inside the same managed security stack we already run for our clients, including ThreatLocker, INKY, RocketCyber and SaaS Protection, so adopting AI doesn't open new gaps."
+proofPointQuote: "AI tools are rolled out inside the same managed security stack we already run for our clients, including ThreatLocker, INKY, Datto EDR and Datto SaaS Protection, so adopting AI doesn't open new gaps."
 heroImage: /images/hero/ai-ready.jpg
+microsoftPartner: true
 ---
 
 Most businesses already have staff using AI tools, often without any policy on what data goes into them. We help you take control of that: assess where you're ready, choose tools that fit your security and compliance obligations, roll them out properly, and put the guardrails, training and ongoing management in place so AI becomes a safe part of how you work rather than a risk you haven't measured.

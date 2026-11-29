@@ -1,0 +1,26 @@
+---
+// Microsoft Solutions Partner badge (AI Business Solutions designation).
+// Source artwork: ../form-assets/MSSP-AIBS-Col.png (supplied by Microsoft), resized only.
+// Microsoft's badge rules: don't recolour, crop, stretch or add effects; keep clear space around it.
+import { withBase } from "../lib/url";
+
+interface Props {
+  width?: number; // display width in px; height follows the 480x315 artwork
+  class?: string;
+}
+const { width = 200, class: className } = Astro.props;
+const height = Math.round((width * 315) / 480);
+---
+<img
+  class:list={["ms-partner-badge", className]}
+  src={withBase("/images/partners/microsoft-solutions-partner-ai-business-solutions.png")}
+  alt="Microsoft Solutions Partner – AI Business Solutions"
+  width={width}
+  height={height}
+  loading="lazy"
+  decoding="async"
+/>
+
+<style>
+  .ms-partner-badge { display: block; max-width: 100%; height: auto; }
+</style>

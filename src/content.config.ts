@@ -14,6 +14,8 @@ const services = defineCollection({
     proofPointClient: z.string(),
     proofPointQuote: z.string(),
     heroImage: z.string().optional(),
+    // Shows the Microsoft Solutions Partner (AI Business Solutions) strip under the hero.
+    microsoftPartner: z.boolean().optional(),
     offerings: z
       .array(
         z.object({

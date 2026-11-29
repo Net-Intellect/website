@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CTASection from "../../components/CTASection.astro";
 import EstimateCTA from "../../components/EstimateCTA.astro";
+import MicrosoftPartnerBadge from "../../components/MicrosoftPartnerBadge.astro";
 import { withBase } from "../../lib/url";
 import { ESTIMATE_FORM_URL, ESTIMATE_ON_OTHER_PAGES, REVIEW_FORM_URL } from "../../lib/offers";
 
@@ -38,6 +39,18 @@ const showEstimate = ESTIMATE_FORM_URL && ESTIMATE_ON_OTHER_PAGES && service.id 
       {data.heroImage && <img src={withBase(data.heroImage)} alt="" />}
     </div>
   </section>
+
+  {data.microsoftPartner && (
+    <section class="partner-strip">
+      <div class="container partner-strip-inner">
+        <MicrosoftPartnerBadge width={180} />
+        <p>
+          <strong>Net Intellect is a Microsoft Solutions Partner for AI Business Solutions.</strong>
+          Microsoft recognises partners with this designation for their skills and track record delivering its AI and business solutions.
+        </p>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="container">
@@ -139,6 +152,11 @@ const showEstimate = ESTIMATE_FORM_URL && ESTIMATE_ON_OTHER_PAGES && service.id 
 </BaseLayout>
 
 <style>
+  .partner-strip { background: var(--color-bg-sunken); border-bottom: 1px solid var(--color-border); padding: 20px 0; }
+  .partner-strip-inner { display: flex; align-items: center; gap: 28px; }
+  .partner-strip-inner p { margin: 0; max-width: 62ch; font-size: 15.5px; color: var(--color-text-muted); }
+  .partner-strip-inner strong { display: block; color: var(--color-charcoal); margin-bottom: 4px; }
+  @media (max-width: 640px) { .partner-strip-inner { flex-direction: column; align-items: flex-start; gap: 14px; } }
   .offering { display: flex; flex-direction: column; }
   .offering-platform {
     align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .04em;

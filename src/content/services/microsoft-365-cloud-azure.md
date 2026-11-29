@@ -17,6 +17,7 @@ included:
   - Ongoing cloud management and cost review
 proofPointClient: Kindred Support
 proofPointQuote: "Net Intellect has taken the stress out of this side of our business and given us confidence that when something needs attention, it will be handled. — Taya Owen, Founder & CEO"
+microsoftPartner: true
 heroImage: /images/hero/cloud-solutions.jpg
 ---
 
