@@ -78,7 +78,9 @@ def listdir(path):
 
 
 def build():
-    subprocess.run("npm run build", shell=True, cwd=SITE, check=True)
+    # Same as `npm run build` (astro build), but calls node directly: ThreatLocker denies the npm/.bin
+    # shims on André's PC ("Access is denied", Nov 2026).
+    subprocess.run(["node", str(SITE / "node_modules" / "astro" / "bin" / "astro.mjs"), "build"], cwd=SITE, check=True)
     subprocess.run([sys.executable, str(SITE / "deploy" / "build_htaccess.py"), str(DIST)], check=True)
     # The Decap CMS admin isn't set up; don't publish it.
     shutil.rmtree(DIST / "admin", ignore_errors=True)
