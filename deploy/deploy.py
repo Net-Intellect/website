@@ -182,8 +182,11 @@ def indexnow(state):
             "host": ORIGIN.split("//")[1], "key": INDEXNOW_KEY,
             "keyLocation": f"{ORIGIN}/{INDEXNOW_KEY}.txt", "urlList": urls,
         }).encode("utf-8")
+        # Bing's own endpoint, not api.indexnow.org: on 2026-12-07 a POST to the shared endpoint (HTTP 202)
+        # never showed in Bing Webmaster Tools, while a ping here showed within minutes. Members share
+        # what they receive, so this still reaches the others.
         req = urllib.request.Request(
-            "https://api.indexnow.org/indexnow", data=body,
+            "https://www.bing.com/indexnow", data=body,
             headers={"Content-Type": "application/json; charset=utf-8"},
         )
         with urllib.request.urlopen(req, timeout=30) as resp:
