@@ -6,18 +6,27 @@ line 3 the token. Default path C:/Users/ad/cpanel-token.txt, or set CPANEL_TOKEN
 
   python deploy/deploy.py build             # production build + .htaccess, no upload
   python deploy/deploy.py stage             # upload to ~/site-deploy/stage (not public) to test the mechanism
-  python deploy/deploy.py live              # upload into public_html (the live site)
+  python deploy/deploy.py live              # upload into public_html (the live site), then tell IndexNow what changed
   python deploy/deploy.py retire-wordpress  # cutover only: move WordPress out of public_html
   python deploy/deploy.py restore-wordpress # rollback: remove the new site, move WordPress back
   python deploy/deploy.py check             # smoke-test the live site (pages, redirects, headers)
 
 Uploads add and overwrite files; they don't delete files the new build no longer has.
+
+After a live upload, the sitemap pages whose built HTML changed since the last deploy (and pages
+that left the sitemap) are sent to IndexNow, which passes them to Bing, Yandex, Seznam, Naver, Yep
+and others. The last-sent state is in deploy/indexnow-state.json (local, not in git); without it,
+every page is sent. A failed IndexNow call only prints a warning: the deploy has already succeeded.
 """
+import hashlib
 import json
 import os
 import shutil
 import subprocess
+import re
 import sys
+import urllib.error
+import urllib.request
 import zipfile
 from pathlib import Path
 from urllib.parse import urlencode
@@ -32,6 +41,11 @@ DEPLOY_DIR = f"{HOME}/site-deploy"
 RETIRED = f"{HOME}/wordpress-retired-2026-11"
 # Things in public_html that aren't WordPress and must stay put.
 KEEP = {".well-known", "cgi-bin", "kiss", "netintellect.com.au", "BingSiteAuth.xml"}
+
+ORIGIN = "https://netintellect.com.au"
+# Public by design: the same key is served at {ORIGIN}/{INDEXNOW_KEY}.txt (public/<key>.txt).
+INDEXNOW_KEY = "9bca3217e8be09ef0a9ab68f28089a38"
+INDEXNOW_STATE = SITE / "deploy" / "indexnow-state.json"
 
 
 def creds():
@@ -112,6 +126,47 @@ def upload(target):
     print(f"Published to {target} ({len(names)} top-level items)")
 
 
+def page_hashes():
+    """Sitemap URL -> hash of its built HTML, from the current dist/."""
+    hashes = {}
+    for url in re.findall(r"<loc>([^<]+)</loc>", (DIST / "sitemap.xml").read_text(encoding="utf-8")):
+        if not url.startswith(ORIGIN + "/"):
+            sys.exit(f"Sitemap has a URL outside {ORIGIN}: {url} (is dist/ a preview build?)")
+        path = url[len(ORIGIN) + 1:]
+        f = DIST / path / "index.html" if path == "" or path.endswith("/") else DIST / path
+        hashes[url] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return hashes
+
+
+def indexnow():
+    try:
+        now = page_hashes()
+        old = json.loads(INDEXNOW_STATE.read_text(encoding="utf-8")) if INDEXNOW_STATE.exists() else {}
+        # Changed and new pages, plus pages that left the sitemap (IndexNow takes deleted URLs too).
+        urls = sorted([u for u, h in now.items() if old.get(u) != h] + [u for u in old if u not in now])
+        if not urls:
+            print("IndexNow: no pages changed, nothing sent")
+            return
+        body = json.dumps({
+            "host": ORIGIN.split("//")[1], "key": INDEXNOW_KEY,
+            "keyLocation": f"{ORIGIN}/{INDEXNOW_KEY}.txt", "urlList": urls,
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.indexnow.org/indexnow", data=body,
+            headers={"Content-Type": "application/json; charset=utf-8"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            status = resp.status
+        if status not in (200, 202):
+            raise RuntimeError(f"HTTP {status}")
+        INDEXNOW_STATE.write_text(json.dumps(now, indent=1), encoding="utf-8")
+        print(f"IndexNow: sent {len(urls)} URL(s), HTTP {status}")
+        for u in urls:
+            print(f"  {u}")
+    except (OSError, RuntimeError, ValueError) as e:  # urllib errors are OSErrors
+        print(f"WARNING: IndexNow not sent ({e}). The deploy itself is fine; the next live deploy retries.")
+
+
 def retire_wordpress():
     names = listdir(WEBROOT)
     if "wp-config.php" not in names:
@@ -185,6 +240,7 @@ if __name__ == "__main__":
         upload(f"{DEPLOY_DIR}/stage")
     elif cmd == "live":
         upload(WEBROOT)
+        indexnow()
     elif cmd == "retire-wordpress":
         retire_wordpress()
     elif cmd == "restore-wordpress":
