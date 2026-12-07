@@ -32,11 +32,13 @@ The production build serves from the web root. The GitHub Pages preview build
 
 - **Live site:** `python deploy/deploy.py live` builds for production, writes `dist/.htaccess`
   (`deploy/build_htaccess.py`: old-WordPress redirects, security headers, caching), zips `dist/`,
-  uploads it through the cPanel API and unzips it into `public_html`. It then sends the sitemap
-  pages whose HTML changed (and pages removed from the sitemap) to IndexNow, which passes them to
-  Bing, Yandex, Seznam, Naver, Yep and others; the key file is `public/9bca3217e8be09ef0a9ab68f28089a38.txt`
-  and the last-sent state is `deploy/indexnow-state.json` (local, not in git). A shared change such
-  as the footer or CSS changes every page, so all are sent. Then run
+  uploads it through the cPanel API and unzips it into `public_html`. The build stamps each
+  sitemap entry with a `<lastmod>` date: the day that page's built HTML last changed. After the upload
+  it sends the changed pages (and pages removed from the sitemap) to IndexNow, which passes them to
+  Bing, Yandex, Seznam, Naver, Yep and others; the key file is `public/9bca3217e8be09ef0a9ab68f28089a38.txt`.
+  Both work from `deploy/indexnow-state.json` (local, not in git): don't delete it, or every page gets
+  today's date and is resent. A shared change such as the footer or CSS changes every page. The
+  preview's sitemap has no dates. Then run
   `python deploy/deploy.py check`. Needs the cPanel API token file (see the script's docstring);
   never commit it.
 - **Preview:** push to `main`. GitHub Actions builds with `SITE_TARGET=preview` and deploys to

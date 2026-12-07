@@ -13,10 +13,13 @@ line 3 the token. Default path C:/Users/ad/cpanel-token.txt, or set CPANEL_TOKEN
 
 Uploads add and overwrite files; they don't delete files the new build no longer has.
 
-After a live upload, the sitemap pages whose built HTML changed since the last deploy (and pages
-that left the sitemap) are sent to IndexNow, which passes them to Bing, Yandex, Seznam, Naver, Yep
-and others. The last-sent state is in deploy/indexnow-state.json (local, not in git); without it,
-every page is sent. A failed IndexNow call only prints a warning: the deploy has already succeeded.
+Each build stamps dist/sitemap.xml with a <lastmod> date per page: the day that page's built HTML
+last changed. After a live upload, the pages that changed (and pages that left the sitemap) are sent
+to IndexNow, which passes them to Bing, Yandex, Seznam, Naver, Yep and others. Both work from
+deploy/indexnow-state.json (local, not in git; saved only by `live`): per page, the HTML hash, its
+lastmod date and whether IndexNow has been told. Without that file every page gets today's date and
+is sent. A failed IndexNow call only prints a warning (the deploy has already succeeded) and the
+next live deploy retries.
 """
 import hashlib
 import json
@@ -28,6 +31,7 @@ import sys
 import urllib.error
 import urllib.request
 import zipfile
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -98,17 +102,18 @@ def build():
     subprocess.run([sys.executable, str(SITE / "deploy" / "build_htaccess.py"), str(DIST)], check=True)
     # The Decap CMS admin isn't set up; don't publish it.
     shutil.rmtree(DIST / "admin", ignore_errors=True)
+    state = stamp_sitemap()
     zpath = SITE / "deploy" / "site.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(DIST.rglob("*")):
             if f.is_file():
                 z.write(f, f.relative_to(DIST).as_posix())
     print(f"Built {zpath.name}: {zpath.stat().st_size // 1024} KB")
-    return zpath
+    return zpath, state
 
 
 def upload(target):
-    zpath = build()
+    zpath, state = build()
     mkdir(HOME, "site-deploy")
     curl(lambda h: [
         "-F", f"dir={DEPLOY_DIR}", "-F", "overwrite=1", "-F", f"file-1=@{zpath};filename=site.zip",
@@ -124,6 +129,7 @@ def upload(target):
         if must not in names:
             sys.exit(f"Upload finished but {must} is missing from {target}")
     print(f"Published to {target} ({len(names)} top-level items)")
+    return state
 
 
 def page_hashes():
@@ -138,12 +144,37 @@ def page_hashes():
     return hashes
 
 
-def indexnow():
+def load_state():
+    return json.loads(INDEXNOW_STATE.read_text(encoding="utf-8")) if INDEXNOW_STATE.exists() else {}
+
+
+def save_state(state):
+    INDEXNOW_STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
+
+
+def stamp_sitemap():
+    """Add <lastmod> to dist/sitemap.xml; return the new per-page state (the caller saves it)."""
+    old, today, state = load_state(), date.today().isoformat(), {}
+    for url, h in page_hashes().items():
+        prev = old.get(url, {})
+        same = prev.get("hash") == h
+        state[url] = {"hash": h, "lastmod": prev["lastmod"] if same else today, "sent": bool(same and prev.get("sent"))}
+    for url, prev in old.items():
+        # Left the sitemap: keep a hash-less entry until IndexNow has been told, then forget it.
+        if url not in state and not (prev.get("hash") is None and prev.get("sent")):
+            state[url] = {"hash": None, "lastmod": today, "sent": False}
+    sm = DIST / "sitemap.xml"
+    text = re.sub(r"<lastmod>[^<]*</lastmod>", "", sm.read_text(encoding="utf-8"))  # safe to run twice
+    for url, page in state.items():
+        if page["hash"]:
+            text = text.replace(f"<loc>{url}</loc>", f"<loc>{url}</loc><lastmod>{page['lastmod']}</lastmod>")
+    sm.write_text(text, encoding="utf-8")
+    return state
+
+
+def indexnow(state):
     try:
-        now = page_hashes()
-        old = json.loads(INDEXNOW_STATE.read_text(encoding="utf-8")) if INDEXNOW_STATE.exists() else {}
-        # Changed and new pages, plus pages that left the sitemap (IndexNow takes deleted URLs too).
-        urls = sorted([u for u, h in now.items() if old.get(u) != h] + [u for u in old if u not in now])
+        urls = sorted(u for u, page in state.items() if not page["sent"])
         if not urls:
             print("IndexNow: no pages changed, nothing sent")
             return
@@ -159,7 +190,9 @@ def indexnow():
             status = resp.status
         if status not in (200, 202):
             raise RuntimeError(f"HTTP {status}")
-        INDEXNOW_STATE.write_text(json.dumps(now, indent=1), encoding="utf-8")
+        for page in state.values():
+            page["sent"] = True
+        save_state(state)
         print(f"IndexNow: sent {len(urls)} URL(s), HTTP {status}")
         for u in urls:
             print(f"  {u}")
@@ -239,8 +272,9 @@ if __name__ == "__main__":
     elif cmd == "stage":
         upload(f"{DEPLOY_DIR}/stage")
     elif cmd == "live":
-        upload(WEBROOT)
-        indexnow()
+        state = upload(WEBROOT)
+        save_state(state)  # the lastmod dates are live now, whatever IndexNow does next
+        indexnow(state)
     elif cmd == "retire-wordpress":
         retire_wordpress()
     elif cmd == "restore-wordpress":
