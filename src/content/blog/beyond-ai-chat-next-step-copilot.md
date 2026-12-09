@@ -58,7 +58,7 @@ Chat is useful for getting an answer. But not every piece of work should end as 
 
 That's where Copilot Pages come in.
 
-Copilot Pages are canvases that turn them into editable, shareable content that you can continue working on, either individually or with colleagues.
+Copilot Pages are canvases that turn your Copilot chat responses into editable, shareable content that you can continue working on, either individually or with colleagues.
 
 For example, you might use Copilot to research ideas for a new project, bring together information from several sources and create an initial plan. Rather than leaving that work buried in a chat history, you can bring it into a Page where the team can refine it, add information and continue working with it.
 
