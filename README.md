@@ -7,6 +7,7 @@ WordPress site on the same Synergy Wholesale cPanel host. GitHub Pages keeps a n
 ## Stack
 
 - **Framework:** Astro 7 (content collections for services/testimonials/blog)
+- **Blog posts:** one Markdown file each in `src/content/blog/` (`title`, `pubDate`, `summary`, optional `image` + `imageAlt`). `image` is a path under `public/` (e.g. `/images/blog/x.jpg`); it shows at the top of the post, on the blog list card, and as the share picture (`og:image`). There is no scheduled publishing: a post goes live with the next `deploy.py live`, whatever its date.
 - **Hosting:** live on the Synergy Wholesale cPanel host (`public_html`), published with `deploy/deploy.py`.
   Preview on GitHub Pages (`net-intellect.github.io/website`, noindex), rebuilt on every push to `main`
 - **Content editing:** Decap CMS (`public/admin/`) — **not yet wired up**, see the TODO in

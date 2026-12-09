@@ -74,6 +74,9 @@ const blog = defineCollection({
     title: z.string(),
     pubDate: z.date(),
     summary: z.string(),
+    // Optional picture at the top of the post and on the blog list: a path under public/, e.g. "/images/blog/x.jpg".
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 

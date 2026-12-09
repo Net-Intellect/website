@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/url";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -13,9 +14,16 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 ---
-<BaseLayout title={post.data.title} description={post.data.summary}>
+<BaseLayout title={post.data.title} description={post.data.summary} image={post.data.image}>
   <section class="section">
     <div class="container" style="max-width:66ch;">
+      {post.data.image && (
+        <img
+          src={withBase(post.data.image)}
+          alt={post.data.imageAlt ?? ""}
+          style="width:100%;height:auto;border-radius:8px;margin-bottom:24px;"
+        />
+      )}
       <div class="muted" style="font-size:14px;">{post.data.pubDate.toISOString().slice(0, 10)}</div>
       <h1>{post.data.title}</h1>
       <Content />
